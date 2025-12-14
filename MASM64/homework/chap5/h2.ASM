@@ -1,0 +1,90 @@
+TITLE TRANSFER--TRANS HEX TO BIN
+;*************************************************************
+DATA	SEGMENT	PARA	'DATA'
+ZR		DB		'0',' ','$'
+ONE		DB		'1',' ','$'
+;
+NUMIN	LABEL	BYTE
+MAX		DB		5
+ACT		DB		?
+NUM		DB		5 DUP(?)
+;
+DATA	ENDS
+;************************************************************
+CODE	SEGMENT	PARA	'CODE'
+		ASSUME CS:CODE,DS:DATA
+MAIN	PROC	FAR
+PUSH	DS
+SUB		AX,AX
+PUSH	AX
+;
+MOV		AX,DATA
+MOV		DS,AX
+;		INPUT HEX
+;
+START:
+LEA		DX,NUMIN
+MOV		AH,0AH			;INPUT
+INT		21H
+MOV		DL,13
+MOV		AH,02
+INT		21H
+MOV		DL,10
+MOV		AH,02
+INT		21H
+CMP		ACT,0
+JE		EXIT
+;		CONVERT HEX TO BINARY
+;
+SUB		AX,AX
+SUB		CX,CX
+LOOP1:
+CMP		CX,4			;4 TIMES LOOPS,4 BYTES
+JE		OUT1
+MOV		DI,AX			;SAVE AX
+MOV		SI,CX			;SAVE CX
+MOV		DL,NUM[SI]		;TAKE OUT BYTE EACH TIME
+CMP		DL,'9'			;CHECK 0~9?
+JBE		DIGIT			;YES--SKIP
+SUB		DL,7			;NO--TRANSFER TO 10~15
+DIGIT:					;COMBINE 4 HEX
+AND		DX,000FH
+MOV		AL,3
+SUB		AL,CL
+MOV		CL,4
+MUL		CL
+MOV		CL,AL
+SHL		DX,CL
+MOV		AX,DI
+MOV		CX,SI
+INC		CX
+ADD		AX,DX
+JMP		LOOP1
+;
+OUT1:
+MOV		DI,AX
+MOV		CX,0
+;
+LOOP2:
+CMP		CX,16			;4 TIMES LOOPS,4 DIGITS
+JE		EXIT
+LEA		DX,ZR			;PRINT ZERO
+AND		AX,8000H		;TEST HEAD NUM
+CMP		AX,0
+JE		PRINT			;YES--PRINT
+LEA		DX,ONE			;NO--CHANGE ONE
+;
+PRINT:
+MOV		AH,09
+INT		21H
+SHL		DI,1
+MOV		AX,DI
+INC		CX
+JMP		LOOP2
+;
+EXIT:	RET
+MAIN	ENDP
+;-----------------------------------------------------------
+CODE	ENDS
+;***********************************************************
+		END		MAIN

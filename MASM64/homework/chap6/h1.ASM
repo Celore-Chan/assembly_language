@@ -1,0 +1,46 @@
+TITLE RING--KEY IN RING COUNTS THEN RINGS
+;KEY IN RING COUNTS THEN RINGS
+;*************************************************************
+DATA	SEGMENT	PARA	'DATA'
+COUNT	LABEL	BYTE
+MAX		DB		2
+ACT		DB		?
+CNT		DB		2 DUP('$')
+DATA	ENDS
+;*************************************************************
+CODE	SEGMENT	PARA	'CODE'
+		ASSUME CS:CODE,DS:DATA
+RING PROC FAR
+PUSH	DS
+XOR		AX,AX
+PUSH	AX
+;
+MOV		AX,DATA
+MOV		DS,AX
+;		GET INPUT CNTS
+;
+LEA		DX,COUNT
+MOV		AH,0AH			;INPUT CNT
+INT		21H
+MOV		DL,13
+MOV		AH,02
+INT		21H
+MOV		DL,10
+MOV		AH,02
+INT		21H
+;		RING
+MOV		CL,CNT
+AND		CX,000FH		;SAVE LOW 4 DIGITS
+CMP		CX,0			;NO INPUT
+JE		EXIT			;EXIT
+MOV		DL,07H
+MOV		AH,02H
+LOOP1:
+INT		21H
+LOOP	LOOP1
+EXIT:RET
+RING ENDP
+;
+CODE	ENDS
+;**************************************************************
+		END RING

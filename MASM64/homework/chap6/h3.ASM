@@ -1,0 +1,82 @@
+TITLE GET_CNT--COUNT NON NUMS FROM INPUT
+;************************************************************
+DATA	SEGMENT	PARA	'DATA'
+;
+INPUT	LABEL	BYTE
+MAX		DB		100
+ACT		DB		?
+NUM		DB		100 DUP(?)
+;
+DATA ENDS
+;************************************************************
+CODE	SEGMENT	PARA	'CODE'
+		ASSUME CS:CODE,DS:DATA
+MAIN	PROC	FAR
+PUSH	DS
+XOR		AX,AX
+PUSH	AX
+;
+MOV		AX,DATA
+MOV		DS,AX
+;		GET	INPUT
+;
+LEA		DX,INPUT
+MOV		AH,0AH			;INPUT NUMS
+INT		21H
+MOV		DL,13
+MOV		AH,02
+INT		21H
+MOV		DL,10
+INT		21H
+;		COUNTS
+;
+XOR		CX,CX			;LOOP COUNTS
+XOR		DX,DX			;NON NUM CNT
+CMP		ACT,1
+JBE		EXIT
+;
+LOOP1:
+MOV		SI,CX
+CMP		NUM[SI],'9'		;ABOVE 9?
+JA		CNTINC			;YES--NOT NUM
+CMP		NUM[SI],'0'		;BELOW 0?
+JB		CNTINC			;YES--NOT NUM
+INC		CX				;NO--A NUM
+CMP		NUM[SI],'$'		;END?
+JNE		LOOP1			;NO--CONTINUE
+JMP		OUTP			;YES--QUIT
+CNTINC:
+INC		DX				;CNT INC
+INC		CX				;LOOP CNT INC
+MOV		SI,CX
+CMP		NUM[SI],'$'		;END?
+JNE		LOOP1
+;		OUTP RESULT	
+;
+OUTP:
+XOR		CX,CX			;CLEAR LOOP COUNTS
+XOR		AX,AX			;RESULT
+ADD		AX,3030H		;TRANSFER CNT TO ASCII
+CMP		DX,9			;BELOW 9?
+JBE		DISP			;YES--JUST DISPLAY
+LOOP2:
+INC		AH
+SUB		DX,10
+CMP		DX,10
+JAE		LOOP2
+DISP:
+ADD		AX,DX			;LOAD CNT TO ASCII(LOW 4 DIGITS)
+MOV		CX,AX
+MOV		AH,02H			;DISPLAY ASCII
+MOV		DL,CH
+INT		21H
+MOV		DL,CL
+INT		21H
+;
+EXIT:
+RET
+MAIN	ENDP
+;------------------------------------------------------------
+CODE	ENDS
+;************************************************************
+		END		MAIN
